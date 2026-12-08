@@ -60,15 +60,15 @@ input:focus,textarea:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0
 </head><body>
 <main>
 <h1><span id="logo"></span>Barometro<span class="sp" aria-hidden="true">✦</span><span class="sp" aria-hidden="true">✦</span></h1>
-<p class="sub">Il diario delle tue colazioni ♡</p>
-<form id="login" hidden><p class="sub" style="margin:0">Entra con la tua email: ti mando un link magico ♡</p><div class="fld"><span data-i="bar"></span><input type="text" inputmode="email" id="em" required placeholder="La tua email" aria-label="Email"></div><button class="go" type="submit">Invia il link</button><p id="lm" class="sub" style="margin:0"></p></form>
-<div id="app" style="display:grid;gap:16px" hidden>
-<div class="tabs" role="tablist"><button role="tab" id="tN" aria-selected="true">♡ Nuova visita</button><button role="tab" id="tC" aria-selected="false">★ Classifica</button></div>
+<p class="sub">Le colazioni più buone, scelte da tutti ♡</p>
+<div id="app" style="display:grid;gap:16px">
+<div class="tabs" role="tablist"><button role="tab" id="tN" aria-selected="true">♡ Nuova recensione</button><button role="tab" id="tC" aria-selected="false">★ Classifica</button></div>
 <form id="f">
 <div class="fld"><span data-i="bar"></span><input type="text" id="bar" required placeholder="Nome del bar" aria-label="Nome del bar"></div>
 <div class="fld"><span data-i="pin"></span><input type="text" id="loc" required placeholder="Dove si trova" aria-label="Dove si trova"></div>
+<div class="fld"><span data-i="user"></span><input type="text" id="aut" maxlength="30" placeholder="Il tuo nome (opzionale)" aria-label="Il tuo nome"></div>
 <div id="secs" style="display:grid;gap:12px"></div>
-<button class="go" type="submit">Salva visita ♡</button>
+<button class="go" type="submit">Pubblica recensione ♡</button>
 </form>
 <section id="rank" hidden style="display:grid;gap:14px"></section>
 </div>
@@ -81,6 +81,7 @@ const S='stroke="#7a4a3a" stroke-width="2" stroke-linejoin="round" stroke-lineca
 const I={
 bar:`<rect x="8" y="19" width="32" height="22" rx="4" fill="#ffe3ea" ${S}/><path d="M5 19l4-10h30l4 10z" fill="#ff8fab" ${S}/>${F(24,30)}`,
 pin:`<path d="M24 43C14 31 11 26 11 19a13 13 0 0 1 26 0c0 7-3 12-13 24z" fill="#ff8fab" ${S}/>${F(24,19)}`,
+user:`<circle cx="24" cy="24" r="17" fill="#ffd6a5" ${S}/>${F(24,25)}`,
 b:`<path d="M4 34Q2 27 9 25Q13 33 8 38Q5 37 4 34Z" fill="#f2a65a" ${S}/><path d="M44 34Q46 27 39 25Q35 33 40 38Q43 37 44 34Z" fill="#f2a65a" ${S}/><path d="M9 25Q13 15 20 14Q18 25 20 36Q13 39 8 38Q13 33 9 25Z" fill="#f6bd60" ${S}/><path d="M39 25Q35 15 28 14Q30 25 28 36Q35 39 40 38Q35 33 39 25Z" fill="#f6bd60" ${S}/><path d="M20 14Q24 10 28 14Q31 25 28 36Q24 40 20 36Q17 25 20 14Z" fill="#ffd08a" ${S}/>${F(24,27)}<path d="M38 8l1.2 2.8L42 12l-2.8 1.2L38 16l-1.2-2.8L34 12l2.8-1.2z" fill="#ffd166"/>`,
 c:`<path d="M17 5q-3 3 0 6M24 4q-3 3 0 6" fill="none" stroke="#c9a9b8" stroke-width="2" stroke-linecap="round"/><path d="M8 18h28v10a12 12 0 0 1-12 12h-4A12 12 0 0 1 8 28z" fill="#fff" ${S}/><path d="M36 21h2a5 5 0 0 1 0 10h-3" fill="none" ${S}/><ellipse cx="22" cy="18" rx="14" ry="4" fill="#d9a066" ${S}/>${F(22,30)}`,
 cam:`<rect x="5" y="14" width="38" height="26" rx="8" fill="#cdb4ff" ${S}/><path d="M16 14l3-6h10l3 6" fill="#cdb4ff" ${S}/><circle cx="24" cy="27" r="8" fill="#fff" ${S}/>${F(24,27)}`};
@@ -128,30 +129,27 @@ function render(){const R=$("rank");R.textContent="";
  gs.forEach((g,i)=>{const e=document.createElement("article");e.className="item";
   const h=document.createElement("div");h.className="head";
   if(mode==="stelle"){const r=document.createElement("span");r.className="rk";r.textContent="#"+(i+1);h.append(r)}
-  const d=document.createElement("div");const t=document.createElement("h2");t.textContent=g.name;const s=document.createElement("small");s.textContent=g.loc+" · "+g.v.length+(g.v.length===1?" visita":" visite");d.append(t,s);h.append(d);
+  const d=document.createElement("div");const t=document.createElement("h2");t.textContent=g.name;const s=document.createElement("small");s.textContent=g.loc+" · "+g.v.length+(g.v.length===1?" recensione":" recensioni");d.append(t,s);h.append(d);
   if(g.avg){const b=document.createElement("div");b.className="big";b.innerHTML=STAR;b.append(fmt(g.avg));h.append(b)}
   e.append(h);
   [["b","Brioche",g.ab],["c","Caffè / cappuccino",g.ac]].forEach(([k,l,v])=>{if(!v)return;const r=document.createElement("div");r.className="row sm";r.innerHTML=svg(k);const x=document.createElement("span");x.className="l";x.textContent=l+" "+fmt(v);r.append(x,stars(Math.round(v)));e.append(r)});
-  const dt=document.createElement("details");const sm=document.createElement("summary");sm.textContent="Storico visite";dt.append(sm);
+  const dt=document.createElement("details");const sm=document.createElement("summary");sm.textContent="Leggi le recensioni";dt.append(sm);
   g.v.sort((a,b)=>b.t-a.t).forEach(v=>{const c=document.createElement("div");c.className="visit";c.style.margin="10px 0 0";
-   const hd=document.createElement("small");hd.textContent=new Date(v.t).toLocaleDateString("it-IT");c.append(hd);
+   const hd=document.createElement("small");hd.textContent=(v.a||"Anonimo")+" · "+new Date(v.t).toLocaleDateString("it-IT");c.append(hd);
    const x=bs(v);Q.forEach(([k,l])=>{const y=x[k];if(!y.s&&!y.n&&!y.f)return;const r=document.createElement("div");r.className="row sm";r.innerHTML=svg(k);const z=document.createElement("span");z.className="l";z.textContent=l;r.append(z,stars(y.s));c.append(r);
     if(y.n){const n=document.createElement("p");n.className="note";n.textContent=y.n;c.append(n)}
     if(okImg(y.f)){const im=document.createElement("img");im.className="ph";im.alt="";im.src=y.f;c.append(im)}});
-   const del=document.createElement("button");del.className="del";del.textContent="Elimina visita";del.onclick=()=>remove(v.id);c.append(del);dt.append(c)});
+   dt.append(c)});
   e.append(dt);R.append(e)})}
-async function remove(id){await sb.from("visite").delete().eq("id",id);load()}
-async function load(){const{data}=await sb.from("visite").select("*").order("created_at",{ascending:false});all=(data||[]).map(r=>({id:r.id,bar:r.bar,loc:r.loc,bS:r.b_s,bN:r.b_n,bF:r.b_f,cS:r.c_s,cN:r.c_n,cF:r.c_f,t:Date.parse(r.created_at)}));render()}
+async function load(){const{data}=await sb.from("visite").select("*").order("created_at",{ascending:false});all=(data||[]).map(r=>({id:r.id,bar:r.bar,loc:r.loc,a:r.autore,bS:r.b_s,bN:r.b_n,bF:r.b_f,cS:r.c_s,cN:r.c_n,cF:r.c_f,t:Date.parse(r.created_at)}));render()}
 $("f").onsubmit=async e=>{e.preventDefault();
- const{error}=await sb.from("visite").insert({bar:$("bar").value.trim(),loc:$("loc").value.trim(),b_s:st.b.s,b_n:st.b.n.trim(),b_f:st.b.f,c_s:st.c.s,c_n:st.c.n.trim(),c_f:st.c.f});
+ const{error}=await sb.from("visite").insert({autore:$("aut").value.trim(),bar:$("bar").value.trim(),loc:$("loc").value.trim(),b_s:st.b.s,b_n:st.b.n.trim(),b_f:st.b.f,c_s:st.c.s,c_n:st.c.n.trim(),c_f:st.c.f});
  if(error){alert(error.message);return}
  await load();
  e.target.reset();["b","c"].forEach(k=>st[k]={s:0,n:"",f:""});drawForm();tab(true)};
-function tab(c){$("tC").setAttribute("aria-selected",c);$("tN").setAttribute("aria-selected",!c);$("f").hidden=c;$("rank").hidden=!c;if(c)render()}
+function tab(c){$("tC").setAttribute("aria-selected",c);$("tN").setAttribute("aria-selected",!c);$("f").hidden=c;$("rank").hidden=!c;if(c)load()}
 $("tN").onclick=()=>tab(false);$("tC").onclick=()=>tab(true);
 $("rank").hidden=true;
-async function start(){const{data:{session}}=await sb.auth.getSession();$("app").hidden=!session;$("login").hidden=!!session;if(session)load()}
-$("login").onsubmit=async e=>{e.preventDefault();const{error}=await sb.auth.signInWithOtp({email:$("em").value.trim(),options:{emailRedirectTo:location.origin}});$("lm").textContent=error?error.message:"Controlla la tua email: ti ho mandato il link ♡"};
-sb.auth.onAuthStateChange(start);start();
+load();
 </script>
 </body></html>
