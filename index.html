@@ -91,6 +91,12 @@ input[type=text],textarea{text-align:center}
 .sec{min-width:0}
 .st svg{stroke:var(--acc);stroke-width:1.4}
 .sec .st svg{width:40px;height:40px}
+.sec{grid-template-columns:minmax(0,1fr);justify-items:center}
+.sec>*{min-width:0;max-width:100%}
+.sec textarea{width:100%}
+.sec .row{width:100%}
+.sec .st svg{width:min(40px,10.5vw);height:min(40px,10.5vw)}
+.sec .row svg.i{width:min(60px,16vw);height:min(60px,16vw)}
 [hidden]{display:none!important}
 </style>
 </head><body>
