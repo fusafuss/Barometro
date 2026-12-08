@@ -5,8 +5,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#fff4f7;--fg:#5a3b4a;--mut:#a5808f;--card:#fff;--line:#ffd3df;--acc:#ff7aa2;--on:#fff;--star:#ffb703;--off:#f3d9e0}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a1d27;--fg:#fbe6ee;--mut:#c3a0b0;--card:#36262f;--line:#54384a;--acc:#ff8fb3;--on:#2a1d27;--star:#ffca3a;--off:#5a4452;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#2a1d27;--fg:#fbe6ee;--mut:#c3a0b0;--card:#36262f;--line:#54384a;--acc:#ff8fb3;--on:#2a1d27;--star:#ffca3a;--off:#5a4452;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a1d27;--fg:#fbe6ee;--mut:#c3a0b0;--card:#36262f;--line:#54384a;--acc:#ff8fb3;--on:#2a1d27;--star:#ffca3a;--off:#7a6074;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#2a1d27;--fg:#fbe6ee;--mut:#c3a0b0;--card:#36262f;--line:#54384a;--acc:#ff8fb3;--on:#2a1d27;--star:#ffca3a;--off:#7a6074;color-scheme:dark}
 body{background:var(--bg) radial-gradient(color-mix(in srgb,var(--line) 75%,transparent) 2px,transparent 2.5px) 0 0/22px 22px;color:var(--fg);font:500 16px/1.4 Fredoka,system-ui,sans-serif;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 main{max-width:560px;margin:auto;display:grid;gap:16px}
 h1{font-weight:600;font-size:1.9rem;line-height:1.1;margin:0;display:flex;align-items:center;gap:10px}
@@ -87,6 +87,10 @@ input[type=text],textarea{text-align:center}
 .item .row{justify-content:center}
 .del{justify-self:center}
 .sort{justify-content:center}
+#secs{grid-template-columns:minmax(0,1fr)}
+.sec{min-width:0}
+.st svg{stroke:var(--acc);stroke-width:1.4}
+.sec .st svg{width:40px;height:40px}
 [hidden]{display:none!important}
 </style>
 </head><body>
