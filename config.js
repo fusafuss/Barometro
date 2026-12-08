@@ -1,0 +1,2 @@
+const SUPABASE_URL = "https://nstvmdcpcnojavlxlmpz.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5zdHZtZGNwY25vamF2bHhsbXB6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2OTcyNzgsImV4cCI6MjExMjI3MzI3OH0.MHcYMWuQmmiXDpUedl4cTqC82qXXM_BShvxNXb8YWPE";
