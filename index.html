@@ -69,7 +69,8 @@ input:focus,textarea:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0
 <div class="fld"><span data-i="pin"></span><input type="text" id="loc" required placeholder="Dove si trova" aria-label="Dove si trova"></div>
 <div class="fld"><span data-i="user"></span><input type="text" id="aut" maxlength="30" placeholder="Il tuo nome (opzionale)" aria-label="Il tuo nome"></div>
 <div id="secs" style="display:grid;gap:12px"></div>
-<button class="go" type="submit">Pubblica recensione ♡</button>
+<button class="go" type="submit" id="sub">Pubblica recensione ♡</button>
+<button class="btn" type="button" id="canc" hidden>Annulla modifica</button>
 </form>
 <section id="rank" hidden style="display:grid;gap:14px"></section>
 </div>
@@ -110,7 +111,7 @@ function drawForm(){const w=$("secs");w.textContent="";
   if(st[k].f){const im=document.createElement("img");im.className="pv";im.alt="";im.src=st[k].f;p.append(im)}
   s.append(r,n,p);w.append(s)})}
 drawForm();
-let all=[],mode="stelle";const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let all=[],mode="stelle",editId=null;const mine=(()=>{try{return JSON.parse(localStorage.getItem("mie")||"{}")}catch(e){return{}}})();const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const num=v=>typeof v==="number"?v:0;
 const bs=d=>({b:{s:num(d.bS??d.buona),n:d.bN||"",f:d.bF||""},c:{s:num(d.cS??d.cappuccio),n:d.cN||d.nota||"",f:d.cF||d.foto||""}});
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
@@ -140,14 +141,19 @@ function render(){const R=$("rank");R.textContent="";
    const x=bs(v);Q.forEach(([k,l])=>{const y=x[k];if(!y.s&&!y.n&&!y.f)return;const r=document.createElement("div");r.className="row sm";r.innerHTML=svg(k);const z=document.createElement("span");z.className="l";z.textContent=l;r.append(z,stars(y.s));c.append(r);
     if(y.n){const n=document.createElement("p");n.className="note";n.textContent=y.n;c.append(n)}
     if(okImg(y.f)){const im=document.createElement("img");im.className="ph";im.alt="";im.src=y.f;c.append(im)}});
-   dt.append(c)});
+   if(mine[v.id]){const ed=document.createElement("button");ed.className="del";ed.textContent="Modifica la mia recensione";ed.onclick=()=>startEdit(v);c.append(ed)}dt.append(c)});
   e.append(dt);R.append(e)})}
-async function load(){const{data}=await sb.from("visite").select("*").order("created_at",{ascending:false});all=(data||[]).map(r=>({id:r.id,bar:r.bar,loc:r.loc,a:r.autore,bS:r.b_s,bN:r.b_n,bF:r.b_f,cS:r.c_s,cN:r.c_n,cF:r.c_f,t:Date.parse(r.created_at)}));render()}
+async function load(){const{data}=await sb.from("visite").select("id,autore,bar,loc,b_s,b_n,b_f,c_s,c_n,c_f,created_at").order("created_at",{ascending:false});all=(data||[]).map(r=>({id:r.id,bar:r.bar,loc:r.loc,a:r.autore,bS:r.b_s,bN:r.b_n,bF:r.b_f,cS:r.c_s,cN:r.c_n,cF:r.c_f,t:Date.parse(r.created_at)}));render()}
 $("f").onsubmit=async e=>{e.preventDefault();
- const{error}=await sb.from("visite").insert({autore:$("aut").value.trim(),bar:$("bar").value.trim(),loc:$("loc").value.trim(),b_s:st.b.s,b_n:st.b.n.trim(),b_f:st.b.f,c_s:st.c.s,c_n:st.c.n.trim(),c_f:st.c.f});
+ const row={autore:$("aut").value.trim(),bar:$("bar").value.trim(),loc:$("loc").value.trim(),b_s:st.b.s,b_n:st.b.n.trim(),b_f:st.b.f,c_s:st.c.s,c_n:st.c.n.trim(),c_f:st.c.f};
+ let error;
+ if(editId){const r=await sb.rpc("modifica_visita",{p_id:editId,p_token:mine[editId],p_autore:row.autore,p_bar:row.bar,p_loc:row.loc,p_b_s:row.b_s,p_b_n:row.b_n,p_b_f:row.b_f,p_c_s:row.c_s,p_c_n:row.c_n,p_c_f:row.c_f});error=r.error;if(!error&&!r.data)error={message:"Non puoi modificare questa recensione."}}
+ else{const id=crypto.randomUUID(),tk=crypto.randomUUID();({error}=await sb.from("visite").insert({...row,id,edit_token:tk}));if(!error){mine[id]=tk;try{localStorage.setItem("mie",JSON.stringify(mine))}catch(x){}}}
  if(error){alert(error.message);return}
- await load();
- e.target.reset();["b","c"].forEach(k=>st[k]={s:0,n:"",f:""});drawForm();tab(true)};
+ await load();endEdit();tab(true)};
+function startEdit(v){const x=bs(v);editId=v.id;$("bar").value=v.bar;$("loc").value=v.loc;$("aut").value=v.a||"";st.b={s:x.b.s,n:x.b.n,f:x.b.f};st.c={s:x.c.s,n:x.c.n,f:x.c.f};drawForm();$("sub").textContent="Salva modifiche ♡";$("canc").hidden=false;tab(false);scrollTo(0,0)}
+function endEdit(){editId=null;$("f").reset();["b","c"].forEach(k=>st[k]={s:0,n:"",f:""});drawForm();$("sub").textContent="Pubblica recensione ♡";$("canc").hidden=true}
+$("canc").onclick=endEdit;
 function tab(c){$("tC").setAttribute("aria-selected",c);$("tN").setAttribute("aria-selected",!c);$("f").hidden=c;$("rank").hidden=!c;if(c)load()}
 $("tN").onclick=()=>tab(false);$("tC").onclick=()=>tab(true);
 $("rank").hidden=true;

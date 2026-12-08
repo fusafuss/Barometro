@@ -14,3 +14,10 @@ create table visite (
 alter table visite enable row level security;
 create policy "tutti leggono" on visite for select to anon, authenticated using (true);
 create policy "tutti scrivono" on visite for insert to anon, authenticated with check (true);
+
+-- Modifica della propria recensione (token salvato nel browser di chi scrive)
+alter table visite add column edit_token uuid;
+revoke select on public.visite from anon, authenticated;
+grant select (id, autore, bar, loc, b_s, b_n, b_f, c_s, c_n, c_f, created_at) on public.visite to anon, authenticated;
+grant insert on public.visite to anon, authenticated;
+-- vedi la funzione modifica_visita nelle migrazioni del progetto
