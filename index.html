@@ -70,6 +70,23 @@ h1{justify-content:center}
 .sub{text-align:center}
 .fld>input,.fld>textarea{flex:1;width:auto}
 form,.item{grid-template-columns:minmax(0,1fr)}.fld{min-width:0}
+/* layout centrato */
+#f>.fld>span{display:none}
+input[type=text],textarea{text-align:center}
+.sec{padding:18px 14px;gap:12px;text-align:center}
+.sec .row{flex-direction:column;align-items:center;gap:6px}
+.sec .row svg.i{width:60px;height:60px}
+.sec .row .l{flex:none;font-weight:600;font-size:1.2rem}
+.sec .st{justify-content:center;gap:4px}
+.sec .st svg{width:42px;height:42px}
+.sec .fld{justify-content:center}
+.item{text-align:center}
+.head{flex-direction:column;gap:4px}
+.head>div{flex:none}
+.big{justify-content:center}
+.item .row{justify-content:center}
+.del{justify-self:center}
+.sort{justify-content:center}
 [hidden]{display:none!important}
 </style>
 </head><body>
@@ -77,7 +94,7 @@ form,.item{grid-template-columns:minmax(0,1fr)}.fld{min-width:0}
 <h1><span id="logo"></span>Barometro<span class="sp" aria-hidden="true">✦</span><span class="sp" aria-hidden="true">✦</span></h1>
 <p class="sub">Le colazioni più buone, scelte da tutti ♡</p>
 <div id="app" style="display:grid;gap:16px">
-<div class="tabs" role="tablist"><button role="tab" id="tN" aria-selected="true">♡ Nuova recensione</button><button role="tab" id="tC" aria-selected="false">★ Classifica</button></div>
+<div class="tabs" role="tablist"><button role="tab" id="tN" aria-selected="true">♡ Recensisci</button><button role="tab" id="tC" aria-selected="false">★ Classifica</button></div>
 <form id="f">
 <div class="fld"><span data-i="bar"></span><input type="text" id="bar" required placeholder="Nome del bar" aria-label="Nome del bar"></div>
 <div class="fld"><span data-i="pin"></span><input type="text" id="loc" required placeholder="Dove si trova" aria-label="Dove si trova"></div>
