@@ -62,10 +62,13 @@ input:focus,textarea:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0
 .h{position:absolute;top:0;bottom:0;width:50%;padding:0;background:none;border:0;cursor:pointer}
 .h.l{left:0}.h.r{right:0}
 .st .h:hover{transform:none}
-.sec .st{justify-content:center;gap:4px;padding:12px 6px;border-radius:20px;background:var(--card);border:3px solid var(--acc);box-shadow:0 4px 0 color-mix(in srgb,var(--acc) 45%,transparent)}
-.sec .st svg{width:42px;height:42px}
-.val{color:var(--acc);font-size:1.05rem}
-@media (max-width:420px){.sec .st svg{width:36px;height:36px}}
+.sec .row{flex-wrap:nowrap}
+.sec .row .l{min-width:0}
+.sec .st{gap:2px;flex:none}
+.sec .st svg{width:30px;height:30px}
+h1{justify-content:center}
+.sub{text-align:center}
+.fld>input,.fld>textarea{flex:1;width:auto}
 [hidden]{display:none!important}
 </style>
 </head><body>
@@ -114,7 +117,7 @@ function shrink(file,cb){const u=URL.createObjectURL(file),im=new Image();im.onl
 function drawForm(){const w=$("secs");w.textContent="";
  Q.forEach(([k,l])=>{const s=document.createElement("div");s.className="sec s_"+k;
   const r=document.createElement("div");r.className="row";r.innerHTML=svg(k);
-  const t=document.createElement("span");t.className="l";t.textContent=l;const val=document.createElement("b");val.className="val";val.textContent=st[k].s?String(st[k].s).replace(".",",")+" / 5":"da votare";r.append(t,val);
+  const t=document.createElement("span");t.className="l";t.textContent=l;r.append(t,stars(st[k].s,v=>{st[k].s=v;drawForm()}));
   const n=document.createElement("textarea");n.placeholder="Note (opzionale)";n.value=st[k].n;n.setAttribute("aria-label","Note "+l);n.oninput=()=>st[k].n=n.value;
   const p=document.createElement("div");p.className="fld";
   const lb=document.createElement("label");lb.className="btn";lb.htmlFor="f_"+k;lb.textContent="Aggiungi foto";
@@ -122,7 +125,7 @@ function drawForm(){const w=$("secs");w.textContent="";
   fi.onchange=()=>{if(fi.files[0])shrink(fi.files[0],d=>{st[k].f=d;drawForm()})};
   p.append(lb,fi);
   if(st[k].f){const im=document.createElement("img");im.className="pv";im.alt="";im.src=st[k].f;p.append(im)}
-  s.append(r,stars(st[k].s,v=>{st[k].s=v;drawForm()}),n,p);w.append(s)})}
+  s.append(r,n,p);w.append(s)})}
 drawForm();
 let all=[],mode="stelle",editId=null;const mine=(()=>{try{return JSON.parse(localStorage.getItem("mie")||"{}")}catch(e){return{}}})();const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const num=v=>typeof v==="number"?v:0;
