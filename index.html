@@ -56,6 +56,16 @@ input:focus,textarea:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0
 .item:hover{transform:translateY(-2px) rotate(-.4deg)}
 .pill,.tabs button{transition:transform .15s}.pill:active,.tabs button:active{transform:scale(.95)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.s1{position:relative;display:inline-block;line-height:0}
+.fl{position:absolute;left:0;top:0;overflow:hidden;display:block}
+.st .fl svg{fill:var(--star);stroke:#e09f00;stroke-width:1.2}
+.h{position:absolute;top:0;bottom:0;width:50%;padding:0;background:none;border:0;cursor:pointer}
+.h.l{left:0}.h.r{right:0}
+.st .h:hover{transform:none}
+.sec .st{justify-content:center;gap:4px;padding:12px 6px;border-radius:20px;background:var(--card);border:3px solid var(--acc);box-shadow:0 4px 0 color-mix(in srgb,var(--acc) 45%,transparent)}
+.sec .st svg{width:42px;height:42px}
+.val{color:var(--acc);font-size:1.05rem}
+@media (max-width:420px){.sec .st svg{width:36px;height:36px}}
 [hidden]{display:none!important}
 </style>
 </head><body>
@@ -94,14 +104,17 @@ const Q=[["b","Brioche"],["c","Caffè / cappuccino"]];
 document.querySelectorAll("[data-i]").forEach(e=>e.innerHTML=svg(e.dataset.i));
 $("logo").innerHTML=svg("c");
 function stars(v,set){const d=document.createElement("div");d.className="st";
- for(let i=1;i<=5;i++){const b=document.createElement("button");b.type="button";b.innerHTML=STAR;b.setAttribute("aria-label",i+" stelle");if(i<=v)b.className="on";
-  if(set)b.onclick=()=>set(v===i?0:i);else{b.disabled=true;b.style.cursor="default"}d.append(b)}return d}
+ for(let i=1;i<=5;i++){const w=document.createElement("span");w.className="s1";
+  const f=v>=i?100:v>=i-.5?50:0;
+  w.innerHTML=STAR+'<span class="fl" style="width:'+f+'%">'+STAR+'</span>';
+  if(set){[[.5,"l"],[1,"r"]].forEach(([o,c])=>{const b=document.createElement("button");b.type="button";b.className="h "+c;const n=i-1+o;b.setAttribute("aria-label",String(n).replace(".",",")+" stelle");b.onclick=()=>set(v===n?0:n);w.append(b)})}
+  d.append(w)}return d}
 const st={b:{s:0,n:"",f:""},c:{s:0,n:"",f:""}};
 function shrink(file,cb){const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL("image/jpeg",.65))};im.src=u}
 function drawForm(){const w=$("secs");w.textContent="";
  Q.forEach(([k,l])=>{const s=document.createElement("div");s.className="sec s_"+k;
   const r=document.createElement("div");r.className="row";r.innerHTML=svg(k);
-  const t=document.createElement("span");t.className="l";t.textContent=l;r.append(t,stars(st[k].s,v=>{st[k].s=v;drawForm()}));
+  const t=document.createElement("span");t.className="l";t.textContent=l;const val=document.createElement("b");val.className="val";val.textContent=st[k].s?String(st[k].s).replace(".",",")+" / 5":"da votare";r.append(t,val);
   const n=document.createElement("textarea");n.placeholder="Note (opzionale)";n.value=st[k].n;n.setAttribute("aria-label","Note "+l);n.oninput=()=>st[k].n=n.value;
   const p=document.createElement("div");p.className="fld";
   const lb=document.createElement("label");lb.className="btn";lb.htmlFor="f_"+k;lb.textContent="Aggiungi foto";
@@ -109,7 +122,7 @@ function drawForm(){const w=$("secs");w.textContent="";
   fi.onchange=()=>{if(fi.files[0])shrink(fi.files[0],d=>{st[k].f=d;drawForm()})};
   p.append(lb,fi);
   if(st[k].f){const im=document.createElement("img");im.className="pv";im.alt="";im.src=st[k].f;p.append(im)}
-  s.append(r,n,p);w.append(s)})}
+  s.append(r,stars(st[k].s,v=>{st[k].s=v;drawForm()}),n,p);w.append(s)})}
 drawForm();
 let all=[],mode="stelle",editId=null;const mine=(()=>{try{return JSON.parse(localStorage.getItem("mie")||"{}")}catch(e){return{}}})();const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const num=v=>typeof v==="number"?v:0;
@@ -134,7 +147,7 @@ function render(){const R=$("rank");R.textContent="";
   const d=document.createElement("div");const t=document.createElement("h2");t.textContent=g.name;const s=document.createElement("small");s.textContent=g.loc+" · "+g.v.length+(g.v.length===1?" recensione":" recensioni");d.append(t,s);h.append(d);
   if(g.avg){const b=document.createElement("div");b.className="big";b.innerHTML=STAR;b.append(fmt(g.avg));h.append(b)}
   e.append(h);
-  [["b","Brioche",g.ab],["c","Caffè / cappuccino",g.ac]].forEach(([k,l,v])=>{if(!v)return;const r=document.createElement("div");r.className="row sm";r.innerHTML=svg(k);const x=document.createElement("span");x.className="l";x.textContent=l+" "+fmt(v);r.append(x,stars(Math.round(v)));e.append(r)});
+  [["b","Brioche",g.ab],["c","Caffè / cappuccino",g.ac]].forEach(([k,l,v])=>{if(!v)return;const r=document.createElement("div");r.className="row sm";r.innerHTML=svg(k);const x=document.createElement("span");x.className="l";x.textContent=l+" "+fmt(v);r.append(x,stars(Math.round(v*2)/2));e.append(r)});
   const dt=document.createElement("details");const sm=document.createElement("summary");sm.textContent="Leggi le recensioni";dt.append(sm);
   g.v.sort((a,b)=>b.t-a.t).forEach(v=>{const c=document.createElement("div");c.className="visit";c.style.margin="10px 0 0";
    const hd=document.createElement("small");hd.textContent=(v.a||"Anonimo")+" · "+new Date(v.t).toLocaleDateString("it-IT");c.append(hd);
@@ -145,6 +158,7 @@ function render(){const R=$("rank");R.textContent="";
   e.append(dt);R.append(e)})}
 async function load(){const{data}=await sb.from("visite").select("id,autore,bar,loc,b_s,b_n,b_f,c_s,c_n,c_f,created_at").order("created_at",{ascending:false});all=(data||[]).map(r=>({id:r.id,bar:r.bar,loc:r.loc,a:r.autore,bS:r.b_s,bN:r.b_n,bF:r.b_f,cS:r.c_s,cN:r.c_n,cF:r.c_f,t:Date.parse(r.created_at)}));render()}
 $("f").onsubmit=async e=>{e.preventDefault();
+ if(!st.b.s&&!st.c.s){alert("Dai almeno le stelle alla brioche o al caffè ♡");return}
  const row={autore:$("aut").value.trim(),bar:$("bar").value.trim(),loc:$("loc").value.trim(),b_s:st.b.s,b_n:st.b.n.trim(),b_f:st.b.f,c_s:st.c.s,c_n:st.c.n.trim(),c_f:st.c.f};
  let error;
  if(editId){const r=await sb.rpc("modifica_visita",{p_id:editId,p_token:mine[editId],p_autore:row.autore,p_bar:row.bar,p_loc:row.loc,p_b_s:row.b_s,p_b_n:row.b_n,p_b_f:row.b_f,p_c_s:row.c_s,p_c_n:row.c_n,p_c_f:row.c_f});error=r.error;if(!error&&!r.data)error={message:"Non puoi modificare questa recensione."}}
