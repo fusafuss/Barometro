@@ -25,6 +25,7 @@ h2{font-size:1rem;margin:4px 0 2px}p{margin:2px 0;color:var(--mut);font-size:.9r
 a{color:var(--acc)}a.via{display:inline-block;padding:5px 0;font-size:1rem}
 .act a{display:inline-block;margin:6px 12px 0 0;font-weight:600}
 footer{color:var(--mut);font-size:.82rem;padding-top:14px;padding-bottom:40px}
+#mode button{font-size:.85rem;padding:8px 4px;min-width:0}
 </style></head><body>
 <header><h1 id="title">Riunioni di oggi</h1>
 <div class="row days" id="days"></div>
@@ -56,9 +57,23 @@ function render(){
  $('title').textContent=offset===0?'Riunioni di oggi':'Riunioni di '+NOMI[day].toLowerCase();
  $('days').replaceChildren(...[0,1,2,3,4,5,6].map(o=>{const x=dateFor(o),b=el('button',(o===0?'Oggi':NOMI[x.getDay()].slice(0,3))+' '+x.getDate());
   b.setAttribute('aria-pressed',o===offset);b.onclick=()=>{offset=o;render()};return b}));
- $('mode').replaceChildren(...[['P','In presenza'],['O','Online'],['C','Codipendenti']].map(([v,t])=>{const b=el('button',t);b.style.flex=1;b.setAttribute('aria-pressed',v===mode);
+ $('mode').replaceChildren(...[['P','In presenza'],['O','Online'],['C','Codipendenti'],['S','Solo per oggi']].map(([v,t])=>{const b=el('button',t);b.style.flex=1;b.setAttribute('aria-pressed',v===mode);
   b.onclick=()=>{mode=v;try{localStorage.setItem('mode',v)}catch(e){}render()};return b}));
  $('r').hidden=true;$('f').parentNode.hidden=mode==='C';
+ const s=mode==='S';
+ $('days').hidden=s;$('q').parentNode.hidden=s;
+ if(s){
+  const n=nowRome(),MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+  $('title').textContent='Solo per oggi · '+n.getDate()+' '+MESI[n.getMonth()];
+  $('f').parentNode.hidden=true;
+  const card=(tag,nome,testo,az)=>{const art=el('article'),b=el('div');b.append(el('span',tag,'tag '+tag),el('h2',nome),el('p',testo,'note'));
+   const act=el('div','','act');for(const [x,u] of az)act.append(link(x,u));b.append(act);art.append(b);return art};
+  $('list').replaceChildren(
+   card('NA','Narcotici Anonimi','La lettura di oggi, dal sito ufficiale.',[['Leggi il Solo per oggi','https://na-italia.org/solo-per-oggi/']]),
+   card('AA','Alcolisti Anonimi','Sul sito ufficiale non ho trovato il testo del giorno. La lettura è nel libro «Riflessioni quotidiane».',[]),
+   card('CoDA','Codipendenti Anonimi','Il pensiero del giorno si legge insieme su Zoom, tutti i giorni dalle 8:00 alle 8:30. ID 629 643 1429, codice 121212.',[['Collegati','https://us05web.zoom.us/j/6296431429']]));
+  return;
+ }
  const q=$('q').value.trim().toLowerCase(),f=mode==='C'?'':$('f').value,r=$('r').value;
  const list=DATA.filter(m=>m.d===day&&m.m===mode&&(!f||m.f===f)&&(mode!=='P'||!r||m.r===r)&&(!m.only||m.only===today)&&m.skip!==today
    &&(!q||(m.n+' '+m.c+' '+m.a+' '+(m.p||'')).toLowerCase().includes(q)))
